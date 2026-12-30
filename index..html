@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Қымбатты сыныптастар... — Кеш шақыруы</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-black: #090506;
+      --burgundy-dark: #22070d;
+      --burgundy: #480e1b;
+      --gold: #e7c88b;
+      --gold-bright: #f7e3b5;
+      --gold-dim: rgba(231, 200, 139, 0.35);
+      --text-main: #f5efe6;
+      --text-muted: #cbbba6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: radial-gradient(circle at top, var(--burgundy) 0%, var(--burgundy-dark) 38%, var(--bg-black) 100%);
+      color: var(--text-main);
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    #particles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 50;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .chip-btn {
+      background: rgba(20, 7, 11, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--gold-dim);
+      color: var(--gold-bright);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+    .chip-btn:hover, .chip-btn.active {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 18px rgba(231, 200, 139, 0.25);
+    }
+
+    .section {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      padding: 88px 20px 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border-bottom: 1px solid rgba(231, 200, 139, 0.14);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    h1, h2, .serif {
+      font-family: 'Cormorant Garamond', serif;
+      letter-spacing: 0.03em;
+    }
+
+    .gold-text {
+      background: linear-gradient(135deg, #fff0cc 0%, var(--gold) 48%, #b98f46 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-title {
+      font-size: clamp(2.5rem, 8vw, 5.2rem);
+      font-weight: 600;
+      line-height: 1.08;
+      margin-bottom: 22px;
+    }
+
+    .hero-sub {
+      max-width: 680px;
+      font-size: clamp(1rem, 2.6vw, 1.35rem);
+      line-height: 1.75;
+      color: var(--text-muted);
+      margin-bottom: 38px;
+    }
+
+    .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 32px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: linear-gradient(135deg, rgba(231, 200, 139, 0.22), rgba(72, 14, 27, 0.85));
+      color: var(--gold-bright);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: 0.3s ease;
+      box-shadow: 0 0 28px rgba(231, 200, 139, 0.16);
+    }
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 36px rgba(231, 200, 139, 0.38);
+    }
+
+    .btn-outline {
+      background: rgba(12, 6, 8, 0.72);
+      border: 1px solid rgba(231, 200, 139, 0.45);
+      color: var(--text-main);
+    }
+
+    .section-heading {
+      font-size: clamp(2rem, 6vw, 3.6rem);
+      margin-bottom: 18px;
+    }
+
+    .section-copy {
+      max-width: 700px;
+      font-size: clamp(0.98rem, 2.2vw, 1.15rem);
+      line-height: 1.85;
+      color: var(--text-muted);
+      margin-bottom: 36px;
+      white-space: pre-line;
+    }
+
+    .album-grid {
+      width: 100%;
+      max-width: 1060px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 22px;
+    }
+
+    .vintage-frame {
+      background: linear-gradient(160deg, rgba(54, 14, 24, 0.72), rgba(14, 6, 9, 0.92));
+      border: 1px solid var(--gold-dim);
+      padding: 12px;
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .photo-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 8px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px dashed rgba(231, 200, 139, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      color: var(--gold);
+      font-size: 13px;
+    }
+
+    .photo-box img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .upload-label {
+      font-size: 12px;
+      color: var(--gold-bright);
+      background: rgba(231, 200, 139, 0.12);
+      border: 1px solid rgba(231, 200, 139, 0.35);
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .upload-label input { display: none; }
+
+    .event-card {
+      width: 100%;
+      max-width: 780px;
+      padding: 42px 24px;
+      border-radius: 24px;
+      background: linear-gradient(155deg, rgba(72, 14, 27, 0.58), rgba(10, 5, 7, 0.92));
+      border: 1px solid rgba(231, 200, 139, 0.45);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 18px;
+      margin: 28px 0 32px;
+    }
+
+    .detail-box {
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(231, 200, 139, 0.25);
+    }
+
+    .detail-label {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .detail-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(68px, 1fr));
+      gap: 12px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .cd-item {
+      padding: 14px 8px;
+      border-radius: 14px;
+      background: rgba(231, 200, 139, 0.08);
+      border: 1px solid rgba(231, 200, 139, 0.3);
+    }
+
+    .cd-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .cd-text {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .rsvp-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .rsvp-box {
+      width: 100%;
+      max-width: 580px;
+      padding: 20px;
+      border-radius: 18px;
+      background: rgba(15, 7, 10, 0.85);
+      border: 1px solid rgba(231, 200, 139, 0.32);
+    }
+
+    .rsvp-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(231, 200, 139, 0.35);
+      background: rgba(0, 0, 0, 0.45);
+      color: var(--text-main);
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--gold-bright);
+      min-height: 22px;
+    }
+
+    .responses-list {
+      margin-top: 14px;
+      text-align: left;
+      font-size: 13px;
+      color: var(--text-muted);
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .responses-list div {
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(231, 200, 139, 0.12);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #19080d;
+      border: 1px solid var(--gold);
+      border-radius: 18px;
+      padding: 22px;
+      text-align: left;
+    }
+
+    .modal-card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.7rem;
+      color: var(--gold-bright);
+      margin-bottom: 12px;
+    }
+
+    .modal-card label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 10px 0 6px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particles"></canvas>
+
+  <div class="topbar">
+    <button class="chip-btn" id="musicBtn" type="button">♪ Музыка: Қосу</button>
+    <button class="chip-btn" id="openMediaModal" type="button">⚙ Музыка / Фото</button>
+  </div>
+
+  <!-- 1-БӨЛІМ -->
+  <section class="section" id="sec-welcome">
+    <div class="reveal">
+      <h1 class="hero-title gold-text">«Қымбатты сыныптастар...»</h1>
+      <p class="hero-sub">«Кейбір кездесулер ерекше болады. Ал кейбір адамдарды қайта көрудің өзі — бақыт».</p>
+      <a href="#sec-memories" class="btn-gold">Әрі қарай</a>
+    </div>
+  </section>
+
+  <!-- 2-БӨЛІМ -->
+  <section class="section" id="sec-memories">
+    <div class="reveal" style="width:100%;display:flex;flex-direction:column;align-items:center;">
+      <h2 class="section-heading gold-text">Естеліктер альбомы</h2>
+      <p class="section-copy">«Бір сынып, мың естелік...
+Бірге күлген күндер, қызықты сәттер, ұмытылмас кездер...
+
+Уақыт өтсе де, сол күндердің орны бөлек».</p>
+      <div class="album-grid" id="albumGrid"></div>
+    </div>
+  </section>
+
+  <!-- 3-БӨЛІМ -->
+  <section class="section" id="sec-details">
+    <div class="reveal event-card">
+      <h2 class="section-heading gold-text">«БІЗ ҚАЙТА ЖИНАЛАМЫЗ!»</h2>
+      <div class="details-grid">
+        <div class="detail-box">
+          <div class="detail-label">DATE</div>
+          <div class="detail-value">30 December 2026</div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-label">TIME</div>
+          <div class="detail-value">7:00 PM</div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-label">LOCATION</div>
+          <div class="detail-value">«Ақ Сарай» Café, Abay</div>
+        </div>
+      </div>
+      <div class="countdown" id="countdown">
+        <div class="cd-item"><div class="cd-num" id="cd-days">00</div><div class="cd-text">Күн</div></div>
+        <div class="cd-item"><div class="cd-num" id="cd-hours">00</div><div class="cd-text">Сағат</div></div>
+        <div class="cd-item"><div class="cd-num" id="cd-mins">00</div><div class="cd-text">Минут</div></div>
+        <div class="cd-item"><div class="cd-num" id="cd-secs">00</div><div class="cd-text">Секунд</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4-БӨЛІМ -->
+  <section class="section" id="sec-rsvp">
+    <div class="reveal" style="width:100%;display:flex;flex-direction:column;align-items:center;">
+      <h2 class="section-heading gold-text">Соңғы шақыру</h2>
+      <p class="section-copy">«Көптен бері бәріміз бір дастарқан басында жиналмадық...
+
+Бұл кешті бірге өткізейік! Ескі әңгімелерді жаңғыртып, бірге күліп, әдемі естеліктер қалдырайық.
+
+Бір адам да қалмасын! ❤️
+
+СЕНДЕРДІ КҮТЕМІЗ!»</p>
+
+      <div class="rsvp-box">
+        <input type="text" id="guestName" class="rsvp-input" placeholder="Аты-жөніңізді жазыңыз..." />
+        <div class="rsvp-actions">
+          <button class="btn-gold" id="yesBtn" type="button">Мен міндетті түрде келемін ❤️</button>
+          <button class="btn-gold btn-outline" id="noBtn" type="button">Өкінішке қарай, келе алмаймын</button>
+        </div>
+        <div class="status-msg" id="rsvpStatus"></div>
+        <div class="responses-list" id="responsesList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- МУЗЫКА ЖӘНЕ ФОТО БАПТАУ МОДАЛЫ -->
+  <div class="modal-backdrop" id="mediaModal">
+    <div class="modal-card">
+      <h3>Медиа баптаулары</h3>
+      <label for="musicUrlInput">MP3 сілтемесі немесе файл аты (мысалы: music.mp3)</label>
+      <input type="text" id="musicUrlInput" class="rsvp-input" placeholder="https://.../music.mp3 немесе music.mp3" />
+      <label class="upload-label" style="display:inline-block;margin-bottom:12px;">
+        Телефоннан MP3 таңдау
+        <input type="file" id="musicFileInput" accept="audio/*" />
+      </label>
+
+      <label for="photoUrlInput">Таңдалған фото жақтауға (№1–№4) сурет сілтемесі</label>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <select id="photoSlotSelect" class="rsvp-input" style="width:110px;margin-bottom:0;">
+          <option value="0">Фото 1</option>
+          <option value="1">Фото 2</option>
+          <option value="2">Фото 3</option>
+          <option value="3">Фото 4</option>
+        </select>
+        <input type="text" id="photoUrlInput" class="rsvp-input" style="margin-bottom:0;" placeholder="https://.../photo.jpg немесе photo1.jpg" />
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+        <button class="chip-btn" id="closeMediaModal" type="button">Жабу</button>
+        <button class="btn-gold" style="padding:10px 20px;" id="saveMediaBtn" type="button">Сақтау</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="bgMusic" loop preload="metadata"></audio>
+
+  <script>
+    // ОСЫ ЖЕРДЕ ӨЗ СІЛТЕМЕЛЕРІҢІЗДІ НЕМЕСЕ ФАЙЛ АТАУЛАРЫН ЖАЗЫҢЫЗ
+    const MEDIA_CONFIG = {
+      musicUrl: "", // Мысалы: "music.mp3" немесе "https://example.com/music.mp3"
+      photos: [
+        "", // Мысалы: "photo1.jpg" немесе сурет сілтемесі
+        "",
+        "",
+        ""
+      ]
+    };
+
+    const STORAGE_KEY = "reunion_2026_media_v1";
+    const RSVP_KEY = "reunion_2026_rsvp_v1";
+
+    function loadMediaState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved) {
+          return {
+            musicUrl: saved.musicUrl ?? MEDIA_CONFIG.musicUrl,
+            photos: Array.isArray(saved.photos) && saved.photos.length === 4 ? saved.photos : [...MEDIA_CONFIG.photos]
+          };
+        }
+      } catch (_) {}
+      return { musicUrl: MEDIA_CONFIG.musicUrl, photos: [...MEDIA_CONFIG.photos] };
+    }
+
+    let mediaState = loadMediaState();
+
+    function saveMediaState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(mediaState));
+    }
+
+    // Фото альбомды салу
+    const captions = ["Мектеп дәлізі", "Соңғы қоңырау", "Сынып сағаты", "Алтын күз"];
+    const albumGrid = document.getElementById("albumGrid");
+
+    function renderAlbum() {
+      albumGrid.innerHTML = "";
+      mediaState.photos.forEach((src, idx) => {
+        const frame = document.createElement("div");
+        frame.className = "vintage-frame";
+        frame.innerHTML = `
+          <div class="photo-box">
+            ${src ? `<img src="${src}" alt="${captions[idx]}" />` : `<span>Фото №${idx + 1} — ${captions[idx]}</span>`}
+          </div>
+          <label class="upload-label">
+            Фото жүктеу
+            <input type="file" accept="image/*" data-slot="${idx}" />
+          </label>
+        `;
+        const fileInput = frame.querySelector('input[type="file"]');
+        fileInput.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            mediaState.photos[idx] = reader.result;
+            saveMediaState();
+            renderAlbum();
+          };
+          reader.readAsDataURL(file);
+        });
+        albumGrid.appendChild(frame);
+      });
+    }
+    renderAlbum();
+
+    // Музыка басқару
+    const bgMusic = document.getElementById("bgMusic");
+    const musicBtn = document.getElementById("musicBtn");
+    let isPlaying = false;
+
+    function applyMusicSource(url) {
+      bgMusic.src = url || "";
+      if (url) bgMusic.load();
+    }
+    applyMusicSource(mediaState.musicUrl);
+
+    musicBtn.addEventListener("click", async () => {
+      if (!bgMusic.src) {
+        document.getElementById("mediaModal").classList.add("open");
+        document.getElementById("musicUrlInput").value = mediaState.musicUrl || "";
+        return;
+      }
+      if (!isPlaying) {
+        try {
+          await bgMusic.play();
+          isPlaying = true;
+          musicBtn.textContent = "❚❚ Музыка: Тоқтату";
+          musicBtn.classList.add("active");
+        } catch (_) {
+          musicBtn.textContent = "♪ Қайта басыңыз";
+        }
+      } else {
+        bgMusic.pause();
+        isPlaying = false;
+        musicBtn.textContent = "♪ Музыка: Қосу";
+        musicBtn.classList.remove("active");
+      }
+    });
+
+    // Модаль терезе
+    const mediaModal = document.getElementById("mediaModal");
+    document.getElementById("openMediaModal").addEventListener("click", () => {
+      document.getElementById("musicUrlInput").value = mediaState.musicUrl || "";
+      const slot = Number(document.getElementById("photoSlotSelect").value || 0);
+      document.getElementById("photoUrlInput").value = mediaState.photos[slot] || "";
+      mediaModal.classList.add("open");
+    });
+    document.getElementById("closeMediaModal").addEventListener("click", () => mediaModal.classList.remove("open"));
+
+    document.getElementById("photoSlotSelect").addEventListener("change", (e) => {
+      const slot = Number(e.target.value);
+      document.getElementById("photoUrlInput").value = mediaState.photos[slot] || "";
+    });
+
+    document.getElementById("musicFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const blobUrl = URL.createObjectURL(file);
+      mediaState.musicUrl = blobUrl;
+      document.getElementById("musicUrlInput").value = file.name;
+      applyMusicSource(blobUrl);
+      bgMusic.play().then(() => {
+        isPlaying = true;
+        musicBtn.textContent = "❚❚ Музыка: Тоқтату";
+        musicBtn.classList.add("active");
+      }).catch(() => {});
+    });
+
+    document.getElementById("saveMediaBtn").addEventListener("click", () => {
+      const mUrl = document.getElementById("musicUrlInput").value.trim();
+      const slot = Number(document.getElementById("photoSlotSelect").value);
+      const pUrl = document.getElementById("photoUrlInput").value.trim();
+
+      if (mUrl && !mUrl.startsWith("blob:")) {
+        mediaState.musicUrl = mUrl;
+        applyMusicSource(mUrl);
+      }
+      if (pUrl) {
+        mediaState.photos[slot] = pUrl;
+        renderAlbum();
+      }
+      saveMediaState();
+      mediaModal.classList.remove("open");
+    });
+
+    // Кері санақ таймері (30 December 2026, 7:00 PM)
+    const targetDate = new Date("2026-12-30T19:00:00").getTime();
+    function updateCountdown() {
+      const diff = Math.max(0, targetDate - Date.now());
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+      document.getElementById("cd-days").textContent = String(d).padStart(2, "0");
+      document.getElementById("cd-hours").textContent = String(h).padStart(2, "0");
+      document.getElementById("cd-mins").textContent = String(m).padStart(2, "0");
+      document.getElementById("cd-secs").textContent = String(s).padStart(2, "0");
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // RSVP жауаптары
+    const rsvpStatus = document.getElementById("rsvpStatus");
+    const responsesList = document.getElementById("responsesList");
+
+    function loadResponses() {
+      try { return JSON.parse(localStorage.getItem(RSVP_KEY) || "[]"); }
+      catch (_) { return []; }
+    }
+
+    function renderResponses() {
+      const list = loadResponses();
+      if (!list.length) {
+        responsesList.innerHTML = "";
+        return;
+      }
+      responsesList.innerHTML = list.map(item => `<div>• <strong>${item.name}</strong> — ${item.status}</div>`).join("");
+    }
+
+    function submitRsvp(attending) {
+      const nameInput = document.getElementById("guestName");
+      const name = (nameInput.value || "Сыныптас").trim();
+      const statusText = attending ? "Келеді ❤️" : "Келе алмайды";
+      const list = loadResponses();
+      list.unshift({ name, status: statusText });
+      localStorage.setItem(RSVP_KEY, JSON.stringify(list));
+      rsvpStatus.textContent = attending
+        ? `Рақмет, ${name}! Жауабыңыз сақталды — кездесуде күтеміз! ✨`
+        : `Түсінеміз, ${name}. Жауабыңыз тіркелді.`;
+      renderResponses();
+    }
+
+    document.getElementById("yesBtn").addEventListener("click", () => submitRsvp(true));
+    document.getElementById("noBtn").addEventListener("click", () => submitRsvp(false));
+    renderResponses();
+
+    // Анимациялық пайда болу
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.14 });
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+    // Алтын бөлшектер
+    const canvas = document.getElementById("particles");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      particles = Array.from({ length: 48 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.2 + 0.6,
+        vy: Math.random() * 0.45 + 0.15index.html
+        a: Math.random() * 0.65 + 0.2
+      }));
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const p of particles) {
+        p.y -= p.vy;
+        if (p.y < -10) { p.y = canvas.height + 10; p.x = Math.random() * canvas.width; }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(247, 227, 181, ${p.a})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(drawParticles);
+    }
+    drawParticles();
+  </script>
+</body>
+</html>
